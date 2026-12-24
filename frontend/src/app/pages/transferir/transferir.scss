@@ -1,0 +1,186 @@
+.pagina {
+  max-width: 600px;
+}
+
+.etapas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+
+  li {
+    padding-top: 0.55rem;
+    border-top: 4px solid var(--linha);
+    color: var(--tinta-2);
+    font-size: 0.9rem;
+    transition: border-color 0.3s;
+
+    &.feita,
+    &[aria-current] {
+      border-color: var(--primaria);
+    }
+
+    &[aria-current] {
+      color: var(--tinta);
+      font-weight: 650;
+    }
+  }
+}
+
+.etapa {
+  display: grid;
+  gap: 1.35rem;
+  animation: avancar 0.35s var(--mola);
+
+  h1 {
+    font-size: clamp(1.4rem, 1.2rem + 1vw, 1.75rem);
+
+    &:focus {
+      outline: 0;
+    }
+  }
+
+  .segmentos {
+    justify-self: start;
+  }
+}
+
+@keyframes avancar {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+.nota {
+  color: var(--tinta-2);
+}
+
+.retrato {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--primaria-suave);
+  color: var(--primaria);
+  font-weight: 700;
+}
+
+.pessoa {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem;
+  border: 1px solid var(--primaria);
+  border-radius: 14px;
+
+  div {
+    display: grid;
+    min-width: 0;
+  }
+
+  div span {
+    color: var(--tinta-2);
+    font-size: 0.9rem;
+  }
+}
+
+.recentes {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linha);
+
+  h2 {
+    font-size: 1rem;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.25rem;
+    margin: 0.6rem -0.5rem 0;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 60px;
+    padding: 0.4rem 0.5rem;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    font-weight: 550;
+    text-align: left;
+
+    &:hover {
+      background: var(--superficie-2);
+    }
+  }
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+
+  .botao {
+    flex: 1 1 auto;
+  }
+}
+
+.grande {
+  font-size: clamp(2.2rem, 1.7rem + 2.4vw, 3rem);
+  font-weight: 700;
+  font-stretch: 114%;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--linha);
+}
+
+dt {
+  color: var(--tinta-2);
+}
+
+dd {
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+
+  span {
+    color: var(--tinta-2);
+    font-weight: 400;
+  }
+}
+
+.selo {
+  width: 72px;
+  fill: none;
+  stroke: var(--positivo);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  * {
+    stroke-dasharray: 1;
+    animation: tracar 0.6s ease-out backwards;
+  }
+
+  path {
+    animation-delay: 0.4s;
+  }
+}
+
+@keyframes tracar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

@@ -1,0 +1,90 @@
+<section class="gravura" aria-hidden="true">
+  <app-guilhoche semente="lastro" [animado]="true" [escala]="0.62" [centro]="[0.62, 0.5]" />
+  <app-marca />
+  <p>Cada conta do Lastro tem uma gravura única, desenhada a partir do próprio número.</p>
+</section>
+
+<main>
+  <div class="conteudo">
+
+    @if (modo() === 'entrar') {
+      <h1>Entre na sua conta</h1>
+      <form [formGroup]="login" (ngSubmit)="entrar()" novalidate>
+        <div class="campo">
+          <label for="email">Email</label>
+          <input id="email" class="controle" type="email" formControlName="email" autocomplete="username" />
+          @if (login.controls.email.touched && login.controls.email.invalid) {
+            <small class="erro">Informe um email válido, como nome@exemplo.com</small>
+          }
+        </div>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <div class="com-botao">
+            <input id="senha" class="controle" [type]="senhaVisivel() ? 'text' : 'password'" formControlName="senha" autocomplete="current-password" />
+            <button type="button" [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'" (click)="senhaVisivel.set(!senhaVisivel())">
+              <app-icone [nome]="senhaVisivel() ? 'olhoFechado' : 'olho'" />
+            </button>
+          </div>
+          @if (login.controls.senha.touched && login.controls.senha.invalid) {
+            <small class="erro">Digite sua senha</small>
+          }
+        </div>
+        @if (erro()) {
+          <p class="alerta" role="alert"><app-icone nome="alerta" />{{ erro() }}</p>
+        }
+        <button class="botao primario" [disabled]="enviando()">{{ enviando() ? 'Entrando...' : 'Entrar' }}</button>
+      </form>
+      <p class="troca">Ainda não tem conta? <button type="button" (click)="trocarModo('cadastrar')">Criar cadastro</button></p>
+
+      @if (demonstracao().length) {
+        <div class="demonstracao">
+          <h2>Conhecer com dados fictícios</h2>
+          <div>
+            @for (a of demonstracao(); track a.email) {
+              <button type="button" class="botao" [disabled]="enviando()" (click)="usarDemonstracao(a.email, a.senha)">{{ a.rotulo }}</button>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <h1>Crie seu cadastro</h1>
+      <form [formGroup]="cadastro" (ngSubmit)="cadastrar()" novalidate>
+        <div class="campo">
+          <label for="nome">Nome completo</label>
+          <input id="nome" class="controle" formControlName="nome" autocomplete="name" />
+          @if (cadastro.controls.nome.touched && cadastro.controls.nome.invalid) {
+            <small class="erro">Informe seu nome completo</small>
+          }
+        </div>
+        <div class="campo">
+          <label for="cpf">CPF</label>
+          <input id="cpf" class="controle num" formControlName="cpf" inputmode="numeric" placeholder="000.000.000-00" (input)="mascararCpf()" />
+          @if (cadastro.controls.cpf.touched && cadastro.controls.cpf.invalid) {
+            <small class="erro">O CPF precisa ter 11 dígitos</small>
+          }
+        </div>
+        <div class="campo">
+          <label for="novo-email">Email</label>
+          <input id="novo-email" class="controle" type="email" formControlName="email" autocomplete="email" />
+          @if (cadastro.controls.email.touched && cadastro.controls.email.invalid) {
+            <small class="erro">Informe um email válido, como nome@exemplo.com</small>
+          }
+        </div>
+        <div class="campo">
+          <label for="nova-senha">Senha</label>
+          <input id="nova-senha" class="controle" type="password" formControlName="senha" autocomplete="new-password" />
+          @if (cadastro.controls.senha.touched && cadastro.controls.senha.invalid) {
+            <small class="erro">Use pelo menos 6 caracteres</small>
+          } @else {
+            <small>Pelo menos 6 caracteres</small>
+          }
+        </div>
+        @if (erro()) {
+          <p class="alerta" role="alert"><app-icone nome="alerta" />{{ erro() }}</p>
+        }
+        <button class="botao primario" [disabled]="enviando()">{{ enviando() ? 'Criando...' : 'Criar cadastro' }}</button>
+      </form>
+      <p class="troca">Já é cliente? <button type="button" (click)="trocarModo('entrar')">Entrar</button></p>
+    }
+  </div>
+</main>

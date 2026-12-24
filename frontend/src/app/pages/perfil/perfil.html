@@ -1,0 +1,54 @@
+<div class="pagina">
+  <div class="topo-pagina"><h1>Perfil e segurança</h1></div>
+
+  <div class="colunas">
+    <div class="formularios">
+      <form class="painel" [formGroup]="dados" (ngSubmit)="salvarDados()" novalidate>
+        <h2>Seus dados</h2>
+        <div class="campo">
+          <label for="p-nome">Nome completo</label>
+          <input id="p-nome" class="controle" formControlName="nome" autocomplete="name" />
+          @if (dados.controls.nome.touched && dados.controls.nome.invalid) { <small class="erro">Informe seu nome completo</small> }
+        </div>
+        <div class="campo">
+          <label for="p-email">Email</label>
+          <input id="p-email" class="controle" type="email" formControlName="email" autocomplete="email" />
+          @if (dados.controls.email.touched && dados.controls.email.invalid) { <small class="erro">Informe um email válido, como nome@exemplo.com</small> }
+        </div>
+        <p class="fixo"><span>CPF</span><strong class="num">{{ formatarCpf(sessao.usuario()?.cpf ?? '') }}</strong></p>
+        @if (erroDados()) { <p class="alerta" role="alert"><app-icone nome="alerta" />{{ erroDados() }}</p> }
+        <button class="botao primario" [disabled]="salvando() || dados.pristine">Salvar dados</button>
+      </form>
+
+      <form class="painel" [formGroup]="senha" (ngSubmit)="trocarSenha()" novalidate>
+        <h2>Trocar senha</h2>
+        <div class="campo">
+          <label for="p-atual">Senha atual</label>
+          <input id="p-atual" class="controle" type="password" formControlName="senhaAtual" autocomplete="current-password" />
+          @if (senha.controls.senhaAtual.touched && senha.controls.senhaAtual.invalid) { <small class="erro">Digite sua senha atual</small> }
+        </div>
+        <div class="campo">
+          <label for="p-nova">Nova senha</label>
+          <input id="p-nova" class="controle" type="password" formControlName="senha" autocomplete="new-password" />
+          @if (senha.controls.senha.touched && senha.controls.senha.invalid) { <small class="erro">Use pelo menos 6 caracteres</small> }
+        </div>
+        @if (erroSenha()) { <p class="alerta" role="alert"><app-icone nome="alerta" />{{ erroSenha() }}</p> }
+        <button class="botao" [disabled]="salvando()">Trocar senha</button>
+      </form>
+    </div>
+
+    <section class="painel">
+      <h2>Atividade recente</h2>
+      <p class="nota">Tudo o que acontece com seu acesso e suas contas fica registrado aqui.</p>
+      @if (erroAtividade()) { <p class="alerta" role="alert"><app-icone nome="alerta" />{{ erroAtividade() }}</p> }
+      <ol class="atividade">
+        @for (a of atividade(); track a.id) {
+          <li [class.atencao]="ehAlerta(a)">
+            <strong>{{ textoDaAcao(a) }}</strong>
+            <span class="num">{{ a.dataAcao | date: "dd/MM/yyyy 'às' HH:mm" }}{{ a.ipOrigem ? ', IP ' + a.ipOrigem : '' }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+  </div>
+</div>

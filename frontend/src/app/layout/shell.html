@@ -1,0 +1,44 @@
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<nav class="lateral" aria-label="Principal">
+  <a class="logo" [routerLink]="sessao.inicio()" aria-label="Lastro, página inicial"><app-marca /></a>
+  <ul>
+    @for (item of menu(); track item.rota) {
+      <li>
+        <a [routerLink]="item.rota" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+          <app-icone [nome]="item.icone" /><span>{{ item.nome }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+  @if (!sessao.admin()) {
+    <p class="conexao" [class.ligada]="tempoReal.conectado()">
+      <i></i>{{ tempoReal.conectado() ? 'Saldo em tempo real' : 'Reconectando...' }}
+    </p>
+  }
+</nav>
+
+<div class="corpo">
+  <header>
+    <a class="logo-movel" [routerLink]="sessao.inicio()" aria-label="Lastro, página inicial"><app-marca /></a>
+    <button type="button" class="abrir-busca" (click)="dialogos.paleta.set(true)" aria-label="Buscar">
+      <app-icone nome="busca" /><span>Buscar</span><kbd>{{ atalhoTexto }}</kbd>
+    </button>
+    <div class="ferramentas">
+      <button type="button" [attr.aria-pressed]="preferencias.valoresOcultos()" aria-label="Ocultar valores" (click)="preferencias.alternarValores()">
+        <app-icone [nome]="preferencias.valoresOcultos() ? 'olhoFechado' : 'olho'" />
+      </button>
+      <button type="button" [attr.aria-label]="preferencias.tema() === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'" (click)="trocarTema($event)">
+        <app-icone [nome]="preferencias.tema() === 'escuro' ? 'sol' : 'lua'" />
+      </button>
+      <button type="button" aria-label="Sair" (click)="sessao.sair()"><app-icone nome="sair" /></button>
+      <a class="avatar" routerLink="/perfil" [attr.aria-label]="'Perfil de ' + sessao.usuario()?.nome">{{ iniciais() }}</a>
+    </div>
+  </header>
+  <main id="conteudo" tabindex="-1"><router-outlet /></main>
+</div>
+
+@if (dialogos.paleta()) { <app-paleta-comandos /> }
+@if (dialogos.operacao(); as tipo) { <app-operacao [tipo]="tipo" /> }
+@if (dialogos.comprovante(); as t) { <app-comprovante [t]="t" /> }
+<app-avisos />

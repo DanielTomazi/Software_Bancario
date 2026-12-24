@@ -1,0 +1,267 @@
+.abertura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem;
+
+  h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+.rotulo {
+  margin-top: 0.75rem;
+  color: var(--tinta-2);
+}
+
+.total {
+  font-size: clamp(2.4rem, 1.7rem + 3.4vw, 4rem);
+  font-weight: 700;
+  font-stretch: 116%;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.alerta {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.contas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1rem;
+}
+
+.espera {
+  height: 186px;
+  border-radius: 18px;
+  background: var(--linha);
+  animation: respirar 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes respirar {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+
+  p {
+    color: var(--tinta-2);
+    font-size: 0.925rem;
+  }
+}
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1rem;
+  transition: opacity 0.2s;
+
+  &.recarregando {
+    opacity: 0.6;
+  }
+}
+
+/* A posição define o tamanho: o primeiro de cada linha é o destaque. */
+.bloco {
+  grid-column: span 5;
+
+  &:nth-child(4n + 1),
+  &:nth-child(4n) {
+    grid-column: span 7;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 40px;
+    margin-bottom: 0.75rem;
+  }
+
+  h3 {
+    font-size: 1.02rem;
+  }
+
+  header a {
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &.solto {
+    border-style: dashed;
+    border-color: var(--primaria);
+  }
+}
+
+.ver-tabela {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--primaria);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mover {
+  display: flex;
+
+  button,
+  .pegador {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--tinta-2);
+  }
+
+  button:disabled {
+    opacity: 0.35;
+  }
+
+  .pegador {
+    background: var(--superficie-2);
+    cursor: grab;
+
+    app-icone {
+      stroke-width: 3;
+    }
+  }
+}
+
+.tabela-rolavel {
+  max-height: 330px;
+  overflow: auto;
+}
+
+.destinos {
+  display: grid;
+  gap: 0.9rem;
+
+  li:not(.vazio) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  i {
+    grid-column: 1 / -1;
+    height: 10px;
+    border-radius: 0 4px 4px 0;
+    background: var(--serie-saida);
+    transition: width 0.5s var(--mola);
+  }
+
+  small {
+    grid-column: 1 / -1;
+    color: var(--tinta-2);
+  }
+}
+
+.lista {
+  margin-inline: -0.6rem;
+}
+
+.cdk-drag-preview {
+  box-shadow: 0 18px 50px rgb(4 18 20 / 0.28);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging .bloco:not(.cdk-drag-placeholder) {
+  transition: transform 0.25s var(--mola);
+}
+
+@media (max-width: 1080px) {
+  .grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bloco,
+  .bloco:nth-child(n) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .atalhos {
+    width: 100%;
+
+    .botao {
+      flex: 1;
+      padding-inline: 0.5rem;
+    }
+  }
+
+  .contas {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    padding: 4px 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+
+    > * {
+      flex: 0 0 min(300px, 84%);
+      scroll-snap-align: start;
+    }
+  }
+
+  .controles {
+    flex-wrap: nowrap;
+    width: 100%;
+    justify-content: space-between;
+
+    .segmentos button {
+      padding-inline: 0.6rem;
+    }
+
+    .botao {
+      padding-inline: 0.7rem;
+      font-size: 0.9rem;
+    }
+  }
+}

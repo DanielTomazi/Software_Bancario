@@ -1,0 +1,422 @@
+@use '@fontsource-variable/archivo/wdth.css';
+@use '@angular/cdk/overlay-prebuilt.css';
+
+:root {
+  color-scheme: light;
+  --fundo: #eaf0ef;
+  --superficie: #ffffff;
+  --superficie-2: #f3f7f6;
+  --linha: #d3dedc;
+  --tinta: #0d2527;
+  --tinta-2: #48605f;
+  --primaria: #0b5f62;
+  --primaria-suave: #d9ebea;
+  --sobre-primaria: #ffffff;
+  --realce: #f2b632;
+  --sobre-realce: #2b1d00;
+  --positivo: #17693f;
+  --negativo: #a8322a;
+  --negativo-suave: #fae6e3;
+  --serie-entrada: #0086a0;
+  --serie-saida: #c2570c;
+
+  --raio: 16px;
+  --raio-p: 10px;
+  --mola: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo: #0a1618;
+  --superficie: #122225;
+  --superficie-2: #192d31;
+  --linha: #274045;
+  --tinta: #e7f0ef;
+  --tinta-2: #9fb5b5;
+  --primaria: #62c6c2;
+  --primaria-suave: #17393c;
+  --sobre-primaria: #052120;
+  --positivo: #6fd09b;
+  --negativo: #f29a90;
+  --negativo-suave: #3b1f1d;
+  --serie-entrada: #1f9f9d;
+  --serie-saida: #d9772b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 400 1rem/1.5 'Archivo Variable', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 650;
+  font-stretch: 112%;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 1.3rem + 1.3vw, 2.2rem);
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--primaria);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primaria);
+  outline-offset: 2px;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Blocos reutilizados pelas páginas */
+
+.painel {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  padding: clamp(1rem, 0.7rem + 1.2vw, 1.5rem);
+}
+
+.pagina {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 1180px;
+  margin-inline: auto;
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.topo-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+
+  p {
+    color: var(--tinta-2);
+    margin-top: 0.35rem;
+  }
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--primaria);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+  }
+
+  &.primario {
+    background: var(--primaria);
+    border-color: var(--primaria);
+    color: var(--sobre-primaria);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--primaria) 88%, var(--tinta));
+    }
+  }
+
+  &.realce {
+    background: var(--realce);
+    border-color: var(--realce);
+    color: var(--sobre-realce);
+  }
+
+  &.perigo {
+    color: var(--negativo);
+  }
+
+  &.icone {
+    width: 44px;
+    padding: 0;
+  }
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+
+  > span,
+  > label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  small {
+    color: var(--tinta-2);
+  }
+
+  .erro {
+    color: var(--negativo);
+  }
+}
+
+.controle {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+  color: var(--tinta);
+
+  &::placeholder {
+    color: var(--tinta-2);
+    opacity: 0.8;
+  }
+
+  &:focus-visible {
+    outline-offset: 0;
+    border-color: var(--primaria);
+  }
+}
+
+.segmentos {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--linha) 60%, var(--superficie));
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  button {
+    min-height: 38px;
+    padding: 0.3rem 0.9rem;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--tinta-2);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &[aria-pressed='true'],
+    &[aria-selected='true'] {
+      background: var(--superficie);
+      color: var(--tinta);
+    }
+  }
+}
+
+.alerta {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--raio-p);
+  background: var(--negativo-suave);
+  color: var(--negativo);
+  font-weight: 550;
+}
+
+.vazio {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1rem;
+  color: var(--tinta-2);
+  text-align: center;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+
+  th,
+  td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--linha);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--tinta-2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .direita {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.rolagem-x {
+  overflow-x: auto;
+}
+
+dialog {
+  color: var(--tinta);
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+  padding: 0;
+
+  &::backdrop {
+    background: rgb(4 18 20 / 0.55);
+  }
+
+  &[open] {
+    animation: surgir 0.28s var(--mola);
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+/* Troca de tema: o tema novo se abre em círculo a partir do botão */
+
+html.trocando-tema {
+  /* As cores precisam estar prontas na hora da captura, e não no meio de uma transição. */
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
+
+::view-transition-group(root) {
+  animation-duration: 0.22s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Ao imprimir um comprovante, só ele vai para o papel */
+
+@media print {
+  body:has(dialog.comprovante[open]) {
+    background: #fff;
+
+    app-shell > *:not(app-comprovante) {
+      display: none !important;
+    }
+
+    dialog.comprovante {
+      position: static;
+      border: 0;
+
+      .acoes {
+        display: none;
+      }
+    }
+  }
+}

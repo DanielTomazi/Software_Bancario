@@ -1,0 +1,138 @@
+<div class="pagina">
+  <section class="abertura">
+    <div>
+      <h1>{{ saudacao() }}</h1>
+      <p class="rotulo">Saldo somado das suas contas</p>
+      <p class="total"><app-valor [valor]="store.saldoTotal()" [animar]="true" /></p>
+    </div>
+    @if (store.contas().length) {
+      <div class="atalhos">
+        <a class="botao realce" routerLink="/transferir"><app-icone nome="enviar" />Enviar Pix</a>
+        <button type="button" class="botao" (click)="dialogos.operacao.set('deposito')"><app-icone nome="mais" />Depositar</button>
+        <button type="button" class="botao" (click)="dialogos.operacao.set('saque')"><app-icone nome="menos" />Sacar</button>
+      </div>
+    }
+  </section>
+
+  @if (store.erro()) {
+    <div class="alerta" role="alert">
+      <app-icone nome="alerta" />{{ store.erro() }}
+      <button type="button" class="botao" (click)="store.recarregar()">Tentar de novo</button>
+    </div>
+  }
+
+  @if (!store.contas().length && store.carregando()) {
+    <div class="contas" aria-hidden="true"><i class="espera"></i><i class="espera"></i><i class="espera"></i></div>
+    <p class="so-leitor" role="status">Carregando suas contas</p>
+  } @else if (!store.contas().length && !store.erro()) {
+    <section class="painel vazio">
+      <h2>Abra sua primeira conta</h2>
+      <p>Com uma conta aberta você já pode depositar, enviar Pix e acompanhar tudo por aqui.</p>
+      <a class="botao primario" routerLink="/contas">Escolher o tipo de conta</a>
+    </section>
+  } @else if (store.contas().length) {
+    <section class="contas" aria-label="Suas contas">
+      @for (c of store.contas(); track c.id) {
+        <app-cartao-conta [conta]="c" [selecionavel]="true" [selecionada]="c.numeroConta === store.numeroSelecionado()" (escolher)="store.selecionar($event)" />
+      }
+    </section>
+
+    <div class="filtros">
+      <div>
+        <h2>{{ nomeConta() }}</h2>
+        @if (store.contas().length > 1) { <p>Escolha um cartão acima para trocar a conta analisada.</p> }
+      </div>
+      <div class="controles">
+        <div class="segmentos" role="group" aria-label="Período">
+          @for (p of periodos; track p) {
+            <button type="button" [attr.aria-pressed]="dias() === p" (click)="dias.set(p)">{{ p }} dias</button>
+          }
+        </div>
+        <button type="button" class="botao" [attr.aria-pressed]="organizando()" (click)="organizando.set(!organizando())">
+          <app-icone [nome]="organizando() ? 'certo' : 'ajustes'" />{{ organizando() ? 'Concluir' : 'Organizar' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="grade" [class.recarregando]="store.carregando()" cdkDropList cdkDropListOrientation="mixed" (cdkDropListDropped)="soltar($event)">
+      @for (bloco of ordem(); track bloco; let i = $index) {
+        <section class="painel bloco" [class.solto]="organizando()" cdkDrag [cdkDragDisabled]="!organizando()" [attr.aria-label]="titulos[bloco]">
+          <header>
+            <h3>{{ titulos[bloco] }}</h3>
+            @if (organizando()) {
+              <div class="mover">
+                <button type="button" [disabled]="i === 0" [attr.aria-label]="'Mover ' + titulos[bloco] + ' para trás'" (click)="mover(i, i - 1)"><app-icone nome="setaEsquerda" /></button>
+                <button type="button" [disabled]="i === ordem().length - 1" [attr.aria-label]="'Mover ' + titulos[bloco] + ' para a frente'" (click)="mover(i, i + 1)"><app-icone nome="setaDireita" /></button>
+                <span class="pegador" cdkDragHandle aria-hidden="true"><app-icone nome="arrastar" /></span>
+              </div>
+            } @else if (bloco === 'saldo' || bloco === 'fluxo') {
+              <button type="button" class="ver-tabela" [attr.aria-pressed]="emTabela().has(bloco)" (click)="alternarTabela(bloco)">
+                <app-icone nome="tabela" />{{ emTabela().has(bloco) ? 'Ver gráfico' : 'Ver tabela' }}
+              </button>
+            } @else if (bloco === 'recentes') {
+              <a routerLink="/extrato">Extrato completo</a>
+            }
+          </header>
+
+          @switch (bloco) {
+            @case ('saldo') {
+              @if (emTabela().has('saldo')) {
+                <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tabela de saldo por dia">
+                  <table class="tabela">
+                    <thead><tr><th>Dia</th><th class="direita">Saldo no fim do dia</th></tr></thead>
+                    <tbody>
+                      @for (p of mudancasDeSaldo(); track p.data.getTime()) {
+                        <tr><td class="num">{{ p.data | date: 'dd/MM/yyyy' }}</td><td class="direita"><app-valor [valor]="p.saldo" /></td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <app-grafico-saldo [pontos]="pontos()" />
+              }
+            }
+            @case ('fluxo') {
+              @if (emTabela().has('fluxo')) {
+                <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tabela de entradas e saídas">
+                  <table class="tabela">
+                    <thead><tr><th>Mês</th><th class="direita">Entradas</th><th class="direita">Saídas</th></tr></thead>
+                    <tbody>
+                      @for (m of meses(); track m.chave) {
+                        <tr><td>{{ m.mes | date: 'MMM yyyy' }}</td><td class="direita"><app-valor [valor]="m.entradas" /></td><td class="direita"><app-valor [valor]="m.saidas" /></td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <app-grafico-fluxo [meses]="meses()" />
+              }
+            }
+            @case ('destinos') {
+              <ol class="destinos">
+                @for (d of destinos(); track d.nome) {
+                  <li>
+                    <span>{{ d.nome }}</span>
+                    <strong class="num"><app-valor [valor]="d.total" /></strong>
+                    <i [style.width.%]="d.parte"></i>
+                    <small>{{ d.quantidade }} {{ d.quantidade === 1 ? 'movimentação' : 'movimentações' }}</small>
+                  </li>
+                } @empty {
+                  <li class="vazio">Nenhuma saída neste período</li>
+                }
+              </ol>
+            }
+            @case ('recentes') {
+              <div class="lista">
+                @for (t of recentes(); track t.id) {
+                  <app-linha-transacao [transacao]="t" [conta]="store.numeroSelecionado()!" [comData]="true" />
+                } @empty {
+                  <p class="vazio">As movimentações desta conta aparecem aqui</p>
+                }
+              </div>
+            }
+          }
+        </section>
+      }
+    </div>
+  }
+</div>

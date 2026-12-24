@@ -1,0 +1,60 @@
+<div class="pagina">
+  <div class="topo-pagina">
+    <h1>Extrato</h1>
+    <button type="button" class="botao" [disabled]="!filtradas().length" (click)="exportar()"><app-icone nome="baixar" />Baixar planilha</button>
+  </div>
+
+  <section class="filtros" aria-label="Filtros">
+    <div class="segmentos" role="group" aria-label="Período">
+      @for (p of periodos; track p.dias) {
+        <button type="button" [attr.aria-pressed]="dias() === p.dias" (click)="dias.set(p.dias)">{{ p.nome }}</button>
+      }
+    </div>
+    <select class="controle" aria-label="Conta" [value]="store.numeroSelecionado()" (change)="store.selecionar($any($event.target).value)">
+      @for (c of store.contas(); track c.id) {
+        <option [value]="c.numeroConta" [selected]="c.numeroConta === store.numeroSelecionado()">{{ nomes[c.tipoConta] }} {{ c.numeroConta }}</option>
+      }
+    </select>
+    <select class="controle" aria-label="Tipo de movimentação" [value]="tipo()" (change)="tipo.set($any($event.target).value)">
+      <option value="">Todos os tipos</option>
+      @for (t of tipos; track t) { <option [value]="t">{{ nomesTransacao[t] }}</option> }
+    </select>
+    <select class="controle" aria-label="Entradas ou saídas" [value]="sentido()" (change)="sentido.set($any($event.target).value)">
+      <option value="">Entradas e saídas</option>
+      <option value="entrada">Só entradas</option>
+      <option value="saida">Só saídas</option>
+    </select>
+    <div class="busca">
+      <app-icone nome="busca" />
+      <input class="controle" type="search" placeholder="Nome, descrição ou valor" aria-label="Buscar no extrato" [value]="busca()" (input)="busca.set($any($event.target).value)" />
+    </div>
+  </section>
+
+  @if (store.erro()) {
+    <p class="alerta" role="alert"><app-icone nome="alerta" />{{ store.erro() }}</p>
+  }
+
+  <section class="painel lista" [class.recarregando]="store.carregando()">
+    <dl class="resumo">
+      <div><dt>Movimentações</dt><dd class="num" aria-live="polite">{{ filtradas().length }}</dd></div>
+      <div><dt>Entradas</dt><dd class="num"><app-valor [valor]="resumo().entradas" /></dd></div>
+      <div><dt>Saídas</dt><dd class="num"><app-valor [valor]="resumo().saidas" /></dd></div>
+    </dl>
+    @if (linhas().length) {
+      <cdk-virtual-scroll-viewport itemSize="68" minBufferPx="400" maxBufferPx="800">
+        <ng-container *cdkVirtualFor="let l of linhas(); trackBy: identificar">
+          @if ('dia' in l) {
+            <h2 class="dia">{{ l.dia }}</h2>
+          } @else {
+            <app-linha-transacao [transacao]="l.transacao" [conta]="store.numeroSelecionado()!" />
+          }
+        </ng-container>
+      </cdk-virtual-scroll-viewport>
+    } @else if (!store.carregando()) {
+      <div class="vazio">
+        <p>{{ filtrando() ? 'Nenhuma movimentação combina com esses filtros.' : 'Nenhuma movimentação neste período.' }}</p>
+        @if (filtrando()) { <button type="button" class="botao" (click)="limpar()">Limpar filtros</button> }
+      </div>
+    }
+  </section>
+</div>

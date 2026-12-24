@@ -1,0 +1,157 @@
+:host {
+  --cor: #0a5356;
+  --rx: 0deg;
+  --ry: 0deg;
+  --luz: 50% 0%;
+  display: block;
+  min-width: 0;
+  perspective: 900px;
+}
+
+:host(.poupanca) {
+  --cor: #7a3f12;
+}
+
+:host(.salario) {
+  --cor: #4c3163;
+}
+
+.giro {
+  position: relative;
+  height: 186px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s ease-out;
+
+  &.virado {
+    transform: rotateX(var(--rx)) rotateY(calc(180deg + var(--ry)));
+    transition-duration: 0.6s;
+  }
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--cor);
+  color: #fff;
+  backface-visibility: hidden;
+
+  app-guilhoche {
+    color: rgb(255 255 255 / 0.34);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--luz), rgb(255 255 255 / 0.16), transparent 55%);
+    pointer-events: none;
+  }
+}
+
+.selecionada .frente::after {
+  border: 3px solid var(--realce);
+  border-radius: inherit;
+}
+
+.alvo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 1.15rem 1.25rem;
+  border: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--cor) 25%, transparent 80%);
+  color: inherit;
+  text-align: left;
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -6px;
+  }
+
+  strong {
+    margin-top: auto;
+    font-size: 1.55rem;
+    font-weight: 680;
+    font-stretch: 114%;
+    letter-spacing: -0.02em;
+  }
+}
+
+.tipo {
+  font-weight: 600;
+}
+
+.numero {
+  font-size: 0.875rem;
+  opacity: 0.92;
+}
+
+.virar {
+  position: absolute;
+  z-index: 1;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--cor) 80%, #000);
+  color: inherit;
+
+  &:focus-visible {
+    outline-color: #fff;
+  }
+}
+
+.verso {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  transform: rotateY(180deg);
+
+  dl {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+  }
+
+  dt {
+    display: inline;
+    opacity: 0.85;
+
+    &::after {
+      content: ': ';
+    }
+  }
+
+  dd {
+    display: inline;
+    font-weight: 600;
+  }
+}
+
+.copiar {
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+}

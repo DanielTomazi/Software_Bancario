@@ -1,0 +1,129 @@
+.numeros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1.25rem 3rem;
+
+  .principal {
+    margin-right: auto;
+
+    dd {
+      font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+      font-stretch: 114%;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+  }
+
+  dt {
+    color: var(--tinta-2);
+    font-size: 0.925rem;
+  }
+
+  dd {
+    font-size: 1.5rem;
+    font-weight: 680;
+  }
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  .controle {
+    width: min(300px, 100%);
+    min-height: 44px;
+  }
+}
+
+.nota {
+  color: var(--tinta-2);
+}
+
+.atencao {
+  color: var(--negativo);
+  font-weight: 600;
+}
+
+td .botao {
+  min-height: 40px;
+}
+
+dialog {
+  width: min(440px, calc(100vw - 2rem));
+  padding: 1.5rem;
+
+  p {
+    margin: 0.75rem 0 1.25rem;
+    color: var(--tinta-2);
+  }
+
+  div {
+    display: flex;
+    gap: 0.6rem;
+
+    .botao {
+      flex: 1;
+    }
+  }
+}
+
+/* No celular cada linha da tabela vira um cartão com os nomes das colunas */
+@media (max-width: 700px) {
+  .numeros .principal {
+    flex-basis: 100%;
+  }
+
+  .barra .controle {
+    width: 100%;
+  }
+
+  .em-cartoes {
+    thead {
+      display: none;
+    }
+
+    tr {
+      display: grid;
+      gap: 0.35rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--linha);
+
+      &:first-child {
+        padding-top: 0;
+      }
+
+      &:last-child {
+        padding-bottom: 0;
+        border: 0;
+      }
+    }
+
+    td {
+      padding: 0;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+
+    td[data-nome] {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      text-align: right;
+
+      &::before {
+        content: attr(data-nome);
+        color: var(--tinta-2);
+        font-weight: 400;
+      }
+    }
+
+    .botao {
+      width: 100%;
+      margin-top: 0.35rem;
+    }
+  }
+}

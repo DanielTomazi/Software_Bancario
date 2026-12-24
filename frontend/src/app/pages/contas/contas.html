@@ -1,0 +1,56 @@
+<div class="pagina">
+  <div class="topo-pagina">
+    <div>
+      <h1>Contas</h1>
+      <p>{{ store.contas().length }} de {{ limite }} contas abertas. Vire um cartão para ver e copiar os dados.</p>
+    </div>
+  </div>
+
+  @if (store.erro()) {
+    <p class="alerta" role="alert"><app-icone nome="alerta" />{{ store.erro() }}</p>
+  }
+
+  @if (store.contas().length) {
+    <ul class="cartoes">
+      @for (c of store.contas(); track c.id) {
+        <li>
+          <app-cartao-conta [conta]="c" />
+          <div class="acoes">
+            <button type="button" class="botao" (click)="movimentar(c, 'deposito')">Depositar</button>
+            <button type="button" class="botao" [disabled]="c.saldo <= 0" (click)="movimentar(c, 'saque')">Sacar</button>
+            <button type="button" class="botao perigo" [disabled]="ocupado()" (click)="encerrando.set(c)">Encerrar</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  <section class="painel">
+    <h2>Abrir uma conta</h2>
+    <ul class="opcoes">
+      @for (o of opcoes(); track o.tipo) {
+        <li>
+          <i [class]="o.tipo.toLowerCase()" aria-hidden="true"></i>
+          <div><h3>{{ nomes[o.tipo] }}</h3><p>{{ o.uso }}</p></div>
+          <button type="button" class="botao" [disabled]="ocupado() || !!o.impedimento" [attr.aria-label]="(o.impedimento || 'Abrir') + ': ' + nomes[o.tipo]" (click)="abrir(o.tipo)">{{ o.impedimento || 'Abrir' }}</button>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
+
+@if (encerrando(); as c) {
+  <dialog #d appModal aria-labelledby="titulo-encerrar" (fechado)="encerrando.set(null)">
+    <h2 id="titulo-encerrar">Encerrar {{ nomes[c.tipoConta] }} {{ c.numeroConta }}?</h2>
+    @if (c.saldo > 0) {
+      <p>Esta conta ainda tem saldo. Transfira ou saque o valor antes de encerrar.</p>
+      <div class="acoes"><button type="button" class="botao primario" (click)="d.close()">Entendi</button></div>
+    } @else {
+      <p>Ela deixa de aparecer na sua lista e não recebe mais dinheiro.</p>
+      <div class="acoes">
+        <button type="button" class="botao" (click)="d.close()">Manter conta</button>
+        <button type="button" class="botao perigo" [disabled]="ocupado()" (click)="encerrar(c, d)">Encerrar conta</button>
+      </div>
+    }
+  </dialog>
+}

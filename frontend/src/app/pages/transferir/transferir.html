@@ -1,0 +1,123 @@
+<div class="pagina">
+  @if (etapa() !== 'pronto') {
+    <ol class="etapas" aria-label="Etapas do envio">
+      @for (e of etapas; track e.id; let i = $index) {
+        <li [class.feita]="i < indiceEtapa()" [attr.aria-current]="i === indiceEtapa() ? 'step' : null">{{ e.nome }}</li>
+      }
+    </ol>
+  }
+
+  <section class="painel" [class.pronto]="etapa() === 'pronto'">
+    @switch (etapa()) {
+      @case ('quem') {
+        <div class="etapa">
+          <h1 #titulo tabindex="-1">Para quem você quer enviar?</h1>
+          <label class="campo">
+            <span>Email, CPF ou número da conta</span>
+            <input class="controle" name="chave" autocomplete="off" autocapitalize="none" placeholder="nome@exemplo.com" [(ngModel)]="chave" />
+          </label>
+          <div aria-live="polite">
+            @if (procurando()) {
+              <p class="nota">Procurando...</p>
+            } @else if (erroBusca()) {
+              <p class="alerta"><app-icone nome="alerta" />{{ erroBusca() }}</p>
+            } @else if (destinatario(); as d) {
+              <div class="pessoa">
+                <span class="retrato">{{ iniciais(d.nomeTitular) }}</span>
+                <div>
+                  <strong>{{ d.nomeTitular }}</strong>
+                  <span class="num">CPF {{ d.cpfMascarado }}</span>
+                  <span class="num">{{ nomes[d.tipoConta] }} {{ d.numeroConta }}</span>
+                </div>
+              </div>
+            }
+          </div>
+          <button type="button" class="botao primario" [disabled]="!destinatario()" (click)="irPara('quanto')">Continuar<app-icone nome="setaDireita" /></button>
+
+          @if (recentes().length) {
+            <div class="recentes">
+              <h2>Enviados recentemente</h2>
+              <ul>
+                @for (r of recentes(); track r.numero) {
+                  <li>
+                    <button type="button" (click)="chave.set(r.numero)">
+                      <span class="retrato">{{ r.sigla }}</span>{{ r.nome }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('quanto') {
+        <div class="etapa">
+          <h1 #titulo tabindex="-1">Quanto vai para {{ destinatario()?.nomeTitular }}?</h1>
+          <app-campo-valor [(valor)]="valor" />
+          @if (valor() > 0 && problemaValor()) {
+            <p class="alerta" role="alert"><app-icone nome="alerta" />{{ problemaValor() }}</p>
+          }
+          <div class="segmentos" role="group" aria-label="Forma de envio">
+            <button type="button" [attr.aria-pressed]="modalidade() === 'PIX'" (click)="modalidade.set('PIX')">Pix</button>
+            <button type="button" [attr.aria-pressed]="modalidade() === 'TRANSFERENCIA'" (click)="modalidade.set('TRANSFERENCIA')">Transferência</button>
+          </div>
+          <label class="campo">
+            <span>Sai de</span>
+            <select class="controle" name="origem" [ngModel]="origem()?.numeroConta" (ngModelChange)="escolherOrigem($event)">
+              @for (c of origens(); track c.id) {
+                <option [value]="c.numeroConta">{{ nomes[c.tipoConta] }} {{ c.numeroConta }}</option>
+              }
+            </select>
+            @if (origem(); as o) {
+              <small>Saldo: <app-valor [valor]="o.saldo" /></small>
+            }
+          </label>
+          <label class="campo">
+            <span>Mensagem (opcional)</span>
+            <input class="controle" name="descricao" maxlength="140" autocomplete="off" [(ngModel)]="descricao" />
+          </label>
+          <div class="acoes">
+            <button type="button" class="botao" (click)="irPara('quem')">Voltar</button>
+            <button type="button" class="botao primario" [disabled]="valor() <= 0 || !!problemaValor()" (click)="irPara('revisar')">Revisar<app-icone nome="setaDireita" /></button>
+          </div>
+        </div>
+      }
+
+      @case ('revisar') {
+        <div class="etapa">
+          <h1 #titulo tabindex="-1">Confira antes de enviar</h1>
+          <p class="grande"><app-valor [valor]="valor()" /></p>
+          <dl>
+            <div><dt>Para</dt><dd>{{ destinatario()?.nomeTitular }}<br /><span class="num">CPF {{ destinatario()?.cpfMascarado }}</span></dd></div>
+            <div><dt>Conta de destino</dt><dd class="num">{{ destinatario()?.agencia }} / {{ destinatario()?.numeroConta }}</dd></div>
+            <div><dt>Sai de</dt><dd>{{ nomes[origem()!.tipoConta] }}<br /><span class="num">{{ origem()!.numeroConta }}</span></dd></div>
+            <div><dt>Forma</dt><dd>{{ modalidade() === 'PIX' ? 'Pix' : 'Transferência' }}</dd></div>
+            @if (descricao()) { <div><dt>Mensagem</dt><dd>{{ descricao() }}</dd></div> }
+          </dl>
+          @if (erro()) {
+            <p class="alerta" role="alert"><app-icone nome="alerta" />{{ erro() }}</p>
+          }
+          <app-deslizar-confirmar texto="Deslize para enviar" rotulo="Confirmar envio" [ocupado]="enviando()" (confirmar)="enviar()" />
+          <button type="button" class="botao" [disabled]="enviando()" (click)="irPara('quanto')">Voltar</button>
+        </div>
+      }
+
+      @case ('pronto') {
+        @if (resultado(); as r) {
+          <div class="etapa">
+            <svg class="selo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1" /><path d="M20 33l8.500 8.500L45 24" pathLength="1" /></svg>
+            <h1 #titulo tabindex="-1">Enviado para {{ r.nomeDestino }}</h1>
+            <p class="grande"><app-valor [valor]="r.valor" /></p>
+            <p class="nota num">{{ r.dataTransacao | date: "dd/MM/yyyy 'às' HH:mm" }}</p>
+            <div class="acoes">
+              <button type="button" class="botao" (click)="dialogos.comprovante.set(r)">Ver comprovante</button>
+              <button type="button" class="botao" (click)="recomecar()">Enviar outro</button>
+              <a class="botao primario" routerLink="/painel">Voltar ao painel</a>
+            </div>
+          </div>
+        }
+      }
+    }
+  </section>
+</div>

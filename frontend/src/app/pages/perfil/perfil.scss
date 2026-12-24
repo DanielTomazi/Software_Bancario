@@ -1,0 +1,89 @@
+.colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.formularios,
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+form .botao {
+  justify-self: start;
+}
+
+.fixo {
+  display: flex;
+  justify-content: space-between;
+  color: var(--tinta-2);
+
+  strong {
+    color: var(--tinta);
+    font-weight: 600;
+  }
+}
+
+.nota {
+  margin: 0.35rem 0 1.25rem;
+  color: var(--tinta-2);
+}
+
+.atividade {
+  max-height: 560px;
+  overflow-y: auto;
+
+  li {
+    position: relative;
+    display: grid;
+    padding: 0 0 1.15rem 1.6rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      top: 0.45rem;
+      left: 0;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--primaria);
+    }
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 0.6rem;
+      bottom: -0.5rem;
+      left: 5px;
+      border-left: 1px solid var(--linha);
+    }
+
+    &.atencao {
+      &::before {
+        background: var(--negativo);
+      }
+
+      strong {
+        color: var(--negativo);
+      }
+    }
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--tinta-2);
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

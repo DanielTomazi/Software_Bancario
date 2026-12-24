@@ -1,0 +1,94 @@
+<div class="pagina">
+  <div class="topo-pagina">
+    <h1>Administração</h1>
+    <button type="button" class="botao" [disabled]="carregando()" (click)="carregar()"><app-icone nome="girar" />Atualizar</button>
+  </div>
+
+  @if (erro()) { <p class="alerta" role="alert"><app-icone nome="alerta" />{{ erro() }}</p> }
+
+  <dl class="painel numeros">
+    <div class="principal"><dt>Dinheiro sob custódia</dt><dd><app-valor [valor]="custodia()" [animar]="true" /></dd></div>
+    <div><dt>Clientes ativos</dt><dd>{{ clientes().length }}</dd></div>
+    <div><dt>Contas abertas</dt><dd>{{ totalContas() }}</dd></div>
+    <div><dt>Operações recusadas</dt><dd>{{ recusadas().length }}</dd></div>
+  </dl>
+
+  <div class="barra">
+    <div class="segmentos" role="tablist" aria-label="Seções" (keydown)="navegarAbas($event)">
+      @for (a of abas; track a.id) {
+        <button type="button" role="tab" [id]="'aba-' + a.id" aria-controls="secao" [attr.aria-selected]="aba() === a.id" [attr.tabindex]="aba() === a.id ? 0 : -1" (click)="aba.set(a.id)">{{ a.nome }}</button>
+      }
+    </div>
+    @if (aba() === 'usuarios') {
+      <input class="controle" type="search" placeholder="Nome, email ou CPF" aria-label="Buscar cliente" [value]="busca()" (input)="busca.set($any($event.target).value)" />
+    }
+  </div>
+
+  <section class="painel rolagem-x" id="secao" role="tabpanel" tabindex="0" [attr.aria-labelledby]="'aba-' + aba()">
+    @switch (aba()) {
+      @case ('usuarios') {
+        <table class="tabela em-cartoes">
+          <thead><tr><th>Cliente</th><th>CPF</th><th class="direita">Contas</th><th class="direita">Saldo</th><th><span class="so-leitor">Ações</span></th></tr></thead>
+          <tbody>
+            @for (u of filtrados(); track u.id) {
+              <tr>
+                <td><strong>{{ u.nome }}</strong><br /><span class="nota">{{ u.email }}</span></td>
+                <td class="num" data-nome="CPF">{{ formatarCpf(u.cpf) }}</td>
+                <td class="direita" data-nome="Contas">{{ u.quantidade }}</td>
+                <td class="direita" data-nome="Saldo"><app-valor [valor]="u.saldo" /></td>
+                <td class="direita"><button type="button" class="botao perigo" [attr.aria-label]="'Desativar ' + u.nome" (click)="desativando.set(u)">Desativar</button></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="nota">{{ carregando() ? 'Carregando...' : 'Nenhum cliente encontrado' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      }
+      @case ('recusadas') {
+        <table class="tabela em-cartoes">
+          <thead><tr><th>Quando</th><th>Operação</th><th>Quem tentou</th><th>Motivo</th><th class="direita">Valor</th></tr></thead>
+          <tbody>
+            @for (t of recusadas(); track t.id) {
+              <tr>
+                <td class="num">{{ t.dataTransacao | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td data-nome="Operação">{{ nomesTransacao[t.tipoTransacao] }}</td>
+                <td data-nome="Quem tentou">{{ t.nomeOrigem ?? t.nomeDestino }}</td>
+                <td data-nome="Motivo">{{ t.motivoFalha }}</td>
+                <td class="direita" data-nome="Valor"><app-valor [valor]="t.valor" /></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="nota">Nenhuma operação foi recusada até agora</td></tr>
+            }
+          </tbody>
+        </table>
+      }
+      @case ('auditoria') {
+        <table class="tabela em-cartoes">
+          <thead><tr><th>Quando</th><th>Ação</th><th>Usuário</th><th>Detalhes</th><th>IP</th></tr></thead>
+          <tbody>
+            @for (a of registros(); track a.id) {
+              <tr>
+                <td class="num">{{ a.dataAcao | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+                <td data-nome="Ação" [class.atencao]="ehAlerta(a)">{{ textoDaAcao(a) }}</td>
+                <td data-nome="Usuário">{{ nomeDoUsuario(a.usuarioId) }}</td>
+                <td data-nome="Detalhes">{{ a.detalhes }}</td>
+                <td class="num" data-nome="IP">{{ a.ipOrigem }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+  </section>
+</div>
+
+@if (desativando(); as u) {
+  <dialog #d appModal aria-labelledby="titulo-desativar" (fechado)="desativando.set(null)">
+    <h2 id="titulo-desativar">Desativar {{ u.nome }}?</h2>
+    <p>O acesso é bloqueado na hora, inclusive em sessões abertas. O histórico e os saldos são mantidos.</p>
+    <div>
+      <button type="button" class="botao" (click)="d.close()">Cancelar</button>
+      <button type="button" class="botao perigo" (click)="desativar(u, d)">Desativar acesso</button>
+    </div>
+  </dialog>
+}

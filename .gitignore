@@ -1,0 +1,21 @@
+# Java / Maven
+target/
+*.class
+*.log
+logs/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+coverage/
+
+# IDEs e sistema operacional
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Segredos locais
+.env

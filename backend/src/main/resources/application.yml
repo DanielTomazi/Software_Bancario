@@ -1,0 +1,103 @@
+spring:
+  application:
+    name: sistema-bancario
+
+  profiles:
+    active: dev
+
+  datasource:
+    url: jdbc:h2:mem:banco
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+server:
+  # PORT é definida por serviços de hospedagem como Render e Railway.
+  port: ${PORT:8080}
+
+app:
+  jwt:
+    # Vazio em desenvolvimento: a chave é gerada a cada inicialização.
+    segredo: ${JWT_SECRET:}
+    validade: PT2H
+  cors:
+    origens: ${CORS_ORIGENS:http://localhost:4200}
+  # Administrador criado na inicialização quando email e senha são informados.
+  admin:
+    email: ${ADMIN_EMAIL:}
+    senha: ${ADMIN_SENHA:}
+
+logging:
+  level:
+    com.banco: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+---
+# Site público de demonstração: clientes fictícios em memória, sem console nem administrador padrão.
+spring:
+  config:
+    activate:
+      on-profile: demo
+
+  h2:
+    console:
+      enabled: false
+
+logging:
+  level:
+    com.banco: INFO
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:sistema_bancario}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  h2:
+    console:
+      enabled: false
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+app:
+  jwt:
+    # Obrigatório em produção, com pelo menos 32 caracteres.
+    segredo: ${JWT_SECRET}
+
+logging:
+  level:
+    com.banco: INFO
